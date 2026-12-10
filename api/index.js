@@ -25,8 +25,8 @@ function getApi() {
 function exposeParsedBody(req) {
   const method = req.method || 'GET';
   if (method === 'GET' || method === 'HEAD') return;
-  if (req.body === undefined || req.body === null) return;
   if (String(req.headers['content-type'] || '').includes('multipart/form-data')) return;
+  if (req.body === undefined || req.body === null) return;
   const raw = Buffer.isBuffer(req.body)
     ? req.body
     : Buffer.from(typeof req.body === 'string' ? req.body : JSON.stringify(req.body));
@@ -50,6 +50,7 @@ function isPoolError(err) {
     code === 'POOL_ENQUEUELIMIT' ||
     code === 'ETIMEDOUT' ||
     msg.includes('Pool is exhausted') ||
+    msg.includes('Queue limit reached') ||
     msg.includes('Too many connections')
   );
 }

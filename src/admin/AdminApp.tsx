@@ -16,6 +16,7 @@ const MAX_IMAGES=5;
 const MAX_IMAGE_BYTES=5*1024*1024;
 const ACCEPTED_IMAGE_TYPES=['image/jpeg','image/jpg','image/png','image/webp'];
 const imageUrlOf=(image:ImageItem|string)=>typeof image==='string'?image:image?.url||'';
+const imagePreviewOf=(image:ImageItem|string|undefined)=>!image?'':typeof image==='string'?image:(image.thumbnail||image.url||'');
 
 async function convertFileToWebP(file: File, quality = 0.92): Promise<File> {
   if (file.type === 'image/webp' || file.name.toLowerCase().endsWith('.webp')) {
@@ -105,6 +106,7 @@ function Dashboard(){const [data,setData]=useState<any>(null);const [error,setEr
 function Products(){
   const [rows,setRows]=useState<any[]>([]);
   const [q,setQ]=useState('');
+  const [statusFilter,setStatusFilter]=useState('');
   const [error,setError]=useState('');
   const [toast,setToast]=useState('');
   const [bulkOpen,setBulkOpen]=useState(false);
@@ -116,8 +118,13 @@ function Products(){
   const [progress,setProgress]=useState({current:0,total:0,label:''});
   const [results,setResults]=useState<{sku:string;name:string;status:string;message?:string}[]>([]);
 
-  const load=()=>adminApi<{products:any[]}>(`/products?q=${encodeURIComponent(q)}`).then(x=>setRows(x.products)).catch(e=>setError(e.message));
-  useEffect(()=>{const t=setTimeout(load,180);return()=>clearTimeout(t);},[q]);
+  const load=()=>{
+    setError('');
+    return adminApi<{products:any[]}>(`/products?q=${encodeURIComponent(q)}&status=${encodeURIComponent(statusFilter)}`)
+      .then(x=>setRows(x.products))
+      .catch(e=>setError(e.message));
+  };
+  useEffect(()=>{const t=setTimeout(load,180);return()=>clearTimeout(t);},[q,statusFilter]);
 
   const downloadTemplate=async()=>{
     setDownloading(true);setError('');
@@ -249,7 +256,7 @@ function Products(){
       </div>}
     </section>}
 
-    <section className="admin-panel"><div className="list-toolbar"><SearchBox value={q} onChange={setQ} placeholder="Search name or SKU"/><label className="filter-chip"><SlidersHorizontal size={15}/><select onChange={e=>{const v=e.target.value;adminApi<{products:any[]}>(`/products?status=${v}`).then(x=>setRows(x.products)).catch(z=>setError(z.message));}}><option value="">All statuses</option><option value="active">Active</option><option value="draft">Draft</option><option value="archived">Archived</option></select></label></div><Table columns={['Product','SKU','Category','Price','Stock','Status','']} rows={rows.map(p=>[<div className="product-cell">{p.images?.[0]?<img src={p.images[0]} alt=""/>:<div className="product-placeholder"><Package size={18}/></div>}<span><b>{p.name}</b><small>{p.variants?.length||0} variants</small></span></div>,p.sku,p.category,money(p.price),p.variants?.reduce((n:number,v:Variant)=>n+Number(v.stock),0)||0,<span className={statusClass(p.product_status)}>{p.product_status}</span>,<Link className="icon-link" to={`/admin/products/edit/${p.id}`} aria-label={`Edit ${p.name}`}><ChevronRight size={17}/></Link>])}/></section>
+    <section className="admin-panel"><div className="list-toolbar"><SearchBox value={q} onChange={setQ} placeholder="Search name or SKU"/><label className="filter-chip"><SlidersHorizontal size={15}/><select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="">All statuses</option><option value="active">Active</option><option value="draft">Draft</option><option value="archived">Archived</option></select></label></div><Table columns={['Product','SKU','Category','Price','Stock','Status','']} rows={rows.map(p=>{const thumb=imagePreviewOf(p.images?.[0]);return [<div className="product-cell">{thumb?<img src={thumb} alt=""/>:<div className="product-placeholder"><Package size={18}/></div>}<span><b>{p.name}</b><small>{p.variants?.length||0} variants</small></span></div>,p.sku||'—',p.categoryName||p.category,money(p.price),p.variants?.reduce((n:number,v:Variant)=>n+Number(v.stock),0)||0,<span className={statusClass(p.product_status)}>{p.product_status}</span>,<Link className="icon-link" to={`/admin/products/edit/${p.id}`} aria-label={`Edit ${p.name}`}><ChevronRight size={17}/></Link>];})}/></section>
   </>;
 }
 
@@ -278,17 +285,25 @@ function ProductEditor(){
     .catch(e=>setError(e.message));
 
   useEffect(()=>{
+    setError('');
     loadCategories();
     adminApi<{connected?:boolean;cloudName?:string}>('/cloudinary/status')
       .then(setCloudStatus)
       .catch(()=>setCloudStatus({connected:false}));
     if(id)adminApi<{product:any}>(`/products/${id}`).then(r=>{
       const product=r.product;
-      setForm({...product,categoryId:String(product.categoryId||''),subcategoryId:String(product.subcategoryId||''),status:product.product_status,colors:product.colors||[],images:(product.images||[]).map((image:any)=>typeof image==='string'?{url:image}:image),variants:product.variants||[]});
+      setForm({...product,sku:product.sku||'',categoryId:String(product.categoryId||''),subcategoryId:String(product.subcategoryId||''),status:product.product_status||'active',colors:product.colors||[],images:(product.images||[]).map((image:any)=>typeof image==='string'?{url:image}:image),variants:product.variants||[]});
       setSelectedColors(product.colors?.length?product.colors:['Black']);
       setPalette(current=>Array.from(new Set([...current,...(product.colors||[])])));
     }).catch(e=>setError(e.message));
   },[id]);
+
+  useEffect(()=>{
+    if(!categories.length||form.categoryId||!form.category)return;
+    const targetSlug=form.category==='jeans'||form.category==='cargos'?'pants':String(form.category).toLowerCase();
+    const matched=categories.find(c=>!c.parentId&&(c.slug===targetSlug||c.name.toLowerCase()===targetSlug));
+    if(matched)setForm((f:any)=>({...f,categoryId:String(matched.id)}));
+  },[categories,form.categoryId,form.category]);
 
   const sortCats=(list:Category[])=>[...list].sort((a,b)=>a.sortOrder-b.sortOrder||a.name.localeCompare(b.name));
   const main=sortCats(categories.filter(c=>!c.parentId));
@@ -340,7 +355,16 @@ function ProductEditor(){
     try{
       if((form.images||[]).length===0){throw new Error('Add at least one product image before saving.');}
       if((form.images||[]).length>MAX_IMAGES){throw new Error(`A product can have a maximum of ${MAX_IMAGES} images.`);}
-      const payload={...form,images:(form.images||[]).map((image:ImageItem)=>({url:imageUrlOf(image),publicId:image.publicId||null,checksum:image.checksum||null})),colors:Array.from(new Set([...(form.colors||[]),...selectedColors,...(form.variants||[]).map((v:Variant)=>v.color)]))};
+      if(form.status==='active'&&(form.variants||[]).length===0){throw new Error('Add at least one size and colour variant (click "+ Add variants" in section 03) before saving.');}
+      const cleanSku=String(form.sku||'').trim();
+      const normalizedVariants=(form.variants||[]).map((v:Variant)=>{
+        const rawVsku=String(v.sku||'').trim();
+        if(cleanSku&&(!rawVsku||/^SP-NEW-/i.test(rawVsku))){
+          return {...v,sku:`${cleanSku}-${v.size}-${v.color.toUpperCase().replace(/[^A-Z0-9]/g,'')}`.slice(0,80)};
+        }
+        return v;
+      });
+      const payload={...form,variants:normalizedVariants,images:(form.images||[]).map((image:ImageItem)=>({url:imageUrlOf(image),publicId:image.publicId||null,checksum:image.checksum||null})),colors:Array.from(new Set([...(form.colors||[]),...selectedColors,...normalizedVariants.map((v:Variant)=>v.color)]))};
       await adminApi(`/products${id?`/${id}`:''}`,{method:id?'PUT':'POST',body:jsonBody(payload)});
       setToast('Product saved');setTimeout(()=>navigate('/admin/products'),500);
     }catch(e){setError((e as Error).message);}
@@ -435,8 +459,8 @@ function ProductEditor(){
       <div className="form-section-head"><span>01</span><div><h2>Product details</h2><p>Basic information shown to customers.</p></div></div>
       <div className="form-grid">
         <label className="span-2">Product name<input required value={form.name} onChange={e=>set('name',e.target.value)}/></label>
-        <label>Product slug<input required value={form.slug} onChange={e=>set('slug',e.target.value)} placeholder="generated-from-name"/></label>
-        <label>Product SKU<input required value={form.sku} onChange={e=>set('sku',e.target.value)}/></label>
+        <label>Product slug<input value={form.slug} onChange={e=>set('slug',e.target.value)} placeholder="Auto-generated from name"/></label>
+        <label>Product SKU<input required value={form.sku} onChange={e=>{const nextSku=e.target.value;setForm((f:any)=>({...f,sku:nextSku,variants:(f.variants||[]).map((v:Variant)=>/^SP-NEW-/i.test(String(v.sku||''))?{...v,sku:`${nextSku.trim()||'SP-NEW'}-${v.size}-${v.color.toUpperCase().replace(/[^A-Z0-9]/g,'')}`}:v)}));}}/></label>
         <label>Category<select required value={form.categoryId} onChange={e=>{set('categoryId',e.target.value);set('subcategoryId','');}}><option value="">Select category</option>{main.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label>Subcategory<select value={form.subcategoryId} onChange={e=>set('subcategoryId',e.target.value)} disabled={!form.categoryId}><option value="">{form.categoryId?'Select subcategory':'Choose a category first'}</option>{subs.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label>Regular price (₹)<input type="number" min="0" required value={form.oldPrice} onChange={e=>set('oldPrice',e.target.value)}/></label>

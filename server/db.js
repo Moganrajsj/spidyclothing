@@ -40,8 +40,8 @@ export function createPool(env = process.env) {
     waitForConnections: true,
     // Reduced from 10 → 3 to prevent connection exhaustion across Vercel instances.
     connectionLimit: Number(env.DB_CONNECTION_LIMIT || 3),
-    // Bounded queue: reject excessive backlog with PoolQueueError instead of hanging.
-    queueLimit: Number(env.DB_QUEUE_LIMIT || 20),
+    // Bounded queue: allow normal concurrent admin/storefront queries per container while still failing fast on runaway backlogs.
+    queueLimit: Number(env.DB_QUEUE_LIMIT || 100),
     charset: 'utf8mb4',
     decimalNumbers: true,
     connectTimeout: 10000,
