@@ -414,7 +414,7 @@ export const LEGAL_PAGES: Record<LegalSlug, LegalPageContent> = {
     kicker: 'LEGAL · USING OUR STORE',
     summary: 'The rules that apply when you browse, create an account or order from SPIDY CLOTHING.',
     effectiveDate: '2 November 2026',
-    lastUpdated: '2 November 2026',
+    lastUpdated: '10 December 2026',
     sections: [
       {
         heading: 'Acceptance of these terms',
@@ -426,6 +426,7 @@ export const LEGAL_PAGES: Record<LegalSlug, LegalPageContent> = {
       {
         heading: 'About SPIDY CLOTHING',
         paragraphs: [
+          'This website is managed by Sanjeevamoorthy K (SANJEEVAMOORTHI K).',
           'SPIDY CLOTHING is a menswear retailer operating this website. You can contact us at support@spidyclothing.com or +91 93605 53223. Our postal address is not published here; we will provide the appropriate details when needed for an order, return or legal request.',
         ],
       },
