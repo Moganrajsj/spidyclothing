@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Product } from '../types';
-import { categoryLabels, productCategoryLabels } from '../lib';
+import { getVisibleCategories, matchesCategory } from '../lib';
 import { apiRequest } from '../lib/api';
 import { trackEvent } from '../lib/analytics';
 import { useStore } from '../context/StoreContext';
@@ -191,25 +191,15 @@ export function HomePage({ quickAdd }: { quickAdd: (product: Product) => void })
   const [homeCategory, setHomeCategory] = useState<string>('all');
   const [homeLimit, setHomeLimit] = useState<number>(12);
 
+  const visibleCategories = useMemo(() => getVisibleCategories(list), [list]);
+
   const homeCategories = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const p of list) {
-      counts.set(p.category, (counts.get(p.category) || 0) + 1);
-    }
-    const result: { slug: string; label: string; count: number }[] = [];
-    for (const [slug, count] of counts.entries()) {
-      result.push({
-        slug,
-        label: categoryLabels[slug] || (slug in productCategoryLabels ? productCategoryLabels[slug] : slug.toUpperCase()),
-        count,
-      });
-    }
-    return result.sort((a, b) => b.count - a.count);
-  }, [list]);
+    return [...visibleCategories].sort((a, b) => b.count - a.count);
+  }, [visibleCategories]);
 
   const filteredHomeProducts = useMemo(() => {
     if (homeCategory === 'all') return list;
-    return list.filter((p) => p.category === homeCategory);
+    return list.filter((p) => matchesCategory(p, homeCategory));
   }, [list, homeCategory]);
 
   const displayedHomeProducts = useMemo(() => {
@@ -426,11 +416,13 @@ export function HomePage({ quickAdd }: { quickAdd: (product: Product) => void })
         </div>
       </section>
 
-      <section className="lookbook-section category-index" aria-labelledby="category-heading" data-look="olive">
-        <h2 id="category-heading">Shop by category</h2>
-        <p>Pick a starting point.</p>
-        <div className="category-index-list">{Object.entries(categoryLabels).map(([slug, label]) => <Link key={slug} to={`/shop/${slug}`} onClick={() => trackEvent('home_category_click', { category: slug })}><span>{label}</span><ArrowRight size={17}/></Link>)}</div>
-      </section>
+      {(loading || visibleCategories.length > 0) && (
+        <section className="lookbook-section category-index" aria-labelledby="category-heading" data-look="olive">
+          <h2 id="category-heading">Shop by category</h2>
+          <p>Pick a starting point.</p>
+          <div className="category-index-list">{visibleCategories.map(({ slug, label }) => <Link key={slug} to={`/shop/${slug}`} onClick={() => trackEvent('home_category_click', { category: slug })}><span>{label}</span><ArrowRight size={17}/></Link>)}</div>
+        </section>
+      )}
 
       <section className="lookbook-section home-offer" aria-labelledby="offer-heading" data-look="overshirt">
         <div className="home-offer-copy"><p className="eyebrow">FIRST ORDER OFFER</p><strong id="offer-heading">10% off your first order.</strong><span>Use the code at checkout.</span></div>

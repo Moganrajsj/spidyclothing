@@ -29,7 +29,7 @@ export function LegalPage({ slug }: { slug: LegalSlug }) {
         </ol>
         <div className="legal-help">
           <Mail size={16}/>
-          <span><strong>Need help?</strong><a href={`mailto:${LEGAL_CONTACT.email}`}>{LEGAL_CONTACT.email}</a></span>
+          <span><strong>Need help?</strong><a href={`mailto:${LEGAL_CONTACT.email}`}>{LEGAL_CONTACT.email}</a><a href={`tel:${LEGAL_CONTACT.phoneHref}`}>{LEGAL_CONTACT.phone}</a></span>
         </div>
       </nav>
 

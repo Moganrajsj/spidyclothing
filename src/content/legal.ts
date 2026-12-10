@@ -31,6 +31,9 @@ export const LEGAL_CONTACT = {
   businessName: 'SPIDY CLOTHING',
   website: 'https://spidyclothing.com',
   email: 'support@spidyclothing.com',
+  phone: '+91 93605 53223',
+  phoneHref: '+919360553223',
+  whatsappUrl: 'https://wa.me/919360553223',
 } as const;
 
 export const LEGAL_PAGES: Record<LegalSlug, LegalPageContent> = {
@@ -56,7 +59,7 @@ export const LEGAL_PAGES: Record<LegalSlug, LegalPageContent> = {
         heading: 'Who we are',
         paragraphs: [
           'SPIDY CLOTHING operates the website at https://spidyclothing.com and is responsible for the personal information described in this policy.',
-          'For privacy questions, requests or complaints, contact us at support@spidyclothing.com. Our postal address and telephone number are not published on this page; if you need them for a legitimate privacy request, email us and we will provide the appropriate details.',
+          'For privacy questions, requests or complaints, contact us at support@spidyclothing.com or +91 93605 53223. Our postal address is not published on this page; if you need it for a legitimate privacy request, contact us and we will provide the appropriate details.',
         ],
       },
       {
@@ -199,6 +202,7 @@ export const LEGAL_PAGES: Record<LegalSlug, LegalPageContent> = {
           'SPIDY CLOTHING',
           'Website: https://spidyclothing.com',
           'Email: support@spidyclothing.com',
+          'Phone / WhatsApp: +91 93605 53223',
         ],
       },
     ],
@@ -290,7 +294,7 @@ export const LEGAL_PAGES: Record<LegalSlug, LegalPageContent> = {
       },
       {
         heading: 'Contact',
-        paragraphs: ['SPIDY CLOTHING', 'Website: https://spidyclothing.com', 'Email: support@spidyclothing.com'],
+        paragraphs: ['SPIDY CLOTHING', 'Website: https://spidyclothing.com', 'Email: support@spidyclothing.com', 'Phone / WhatsApp: +91 93605 53223'],
       },
     ],
   },
@@ -397,7 +401,7 @@ export const LEGAL_PAGES: Record<LegalSlug, LegalPageContent> = {
       },
       {
         heading: 'Contact information',
-        paragraphs: ['SPIDY CLOTHING', 'Website: https://spidyclothing.com', 'Email: support@spidyclothing.com'],
+        paragraphs: ['SPIDY CLOTHING', 'Website: https://spidyclothing.com', 'Email: support@spidyclothing.com', 'Phone / WhatsApp: +91 93605 53223'],
       },
     ],
   },
@@ -422,7 +426,7 @@ export const LEGAL_PAGES: Record<LegalSlug, LegalPageContent> = {
       {
         heading: 'About SPIDY CLOTHING',
         paragraphs: [
-          'SPIDY CLOTHING is a menswear retailer operating this website. You can contact us at support@spidyclothing.com. Our postal address and telephone number are not published here; we will provide the appropriate details when needed for an order, return or legal request.',
+          'SPIDY CLOTHING is a menswear retailer operating this website. You can contact us at support@spidyclothing.com or +91 93605 53223. Our postal address is not published here; we will provide the appropriate details when needed for an order, return or legal request.',
         ],
       },
       {
@@ -545,7 +549,7 @@ export const LEGAL_PAGES: Record<LegalSlug, LegalPageContent> = {
       },
       {
         heading: 'Contact',
-        paragraphs: ['Questions about these terms? Contact us:', 'SPIDY CLOTHING', 'Website: https://spidyclothing.com', 'Email: support@spidyclothing.com'],
+        paragraphs: ['Questions about these terms? Contact us:', 'SPIDY CLOTHING', 'Website: https://spidyclothing.com', 'Email: support@spidyclothing.com', 'Phone / WhatsApp: +91 93605 53223'],
       },
     ],
   },
