@@ -11,13 +11,15 @@
     "db:migrate": "node --env-file=.env.local server/migrate.js && node --env-file=.env.local server/admin-migrate.js && node --env-file=.env.local server/auth-migrate.js && node --env-file=.env.local server/email-migrate.js",
     "db:backup": "node --env-file=.env.local server/backup-db.js",
     "db:optimize-indexes": "node --env-file=.env.local server/optimize-indexes.js",
-    "admin:setup": "node --env-file=.env.local server/setup-admin.js"
+    "admin:setup": "node --env-file=.env.local server/setup-admin.js",
+    "products:template": "node --env-file=.env.local server/generate-product-template.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^6.0.2",
     "@vitejs/plugin-react": "^4.3.4",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.11.0",
+    "exceljs": "^4.4.0",
     "gsap": "^3.15.1",
     "lucide-react": "^0.468.0",
     "multer": "^2.5.0",

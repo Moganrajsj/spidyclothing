@@ -75,7 +75,7 @@ export function Footer() {
     <div className="footer-bottom">
       <span className="footer-copyright">© 2026 Spidy Clothing</span>
       <span className="footer-payments">Cash on delivery · India-wide shipping</span>
-        <a className="footer-credit" href="mailto:mjwebdesigns.in@gmail.com"><span className="footer-credit-label">Designed by</span><strong>MJ Web Design</strong></a>
+      <a className="footer-credit" href="https://www.mjwebdesign.in/" target="_blank" rel="noopener noreferrer"><span className="footer-credit-label">Designed by</span><strong>MJ Web Design</strong></a>
     </div>
   </footer>;
 }

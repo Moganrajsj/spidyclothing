@@ -179,8 +179,25 @@ html{scroll-padding-top:86px}body{background:var(--paper);color:var(--ink)}
 .google-button:disabled{cursor:not-allowed;opacity:.62;background:#f8f9fb;color:var(--muted);font-size:9px}
 .auth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.8px}
 .auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--line)}
-.auth-panel .account-tabs{margin:0}
-.auth-panel .form-error{margin:0}
+.auth-panel .form-error{margin:0;padding:10px 12px;border-radius:6px;background:#fdecee;border:1px solid #f7c6cc}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:8px;background:var(--mist)}
+.auth-tabs button{height:40px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:700 12px Inter,sans-serif;letter-spacing:.3px;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.auth-tabs button:hover:not(.active){color:var(--navy)}
+.auth-tabs button.active{background:white;color:var(--navy);box-shadow:0 1px 3px rgba(10,26,63,.12)}
+.auth-form{display:flex;flex-direction:column;gap:16px;width:100%}
+.auth-field{display:flex;flex-direction:column;gap:7px;width:100%;margin:0}
+.auth-field>span{color:var(--navy);font-size:12px;font-weight:600;letter-spacing:.2px}
+.auth-field input{display:block;width:100%;height:46px;padding:0 14px;border:1px solid #d5dbe5;border-radius:6px;background:white;color:var(--ink);font-size:14px;transition:border-color .18s ease,box-shadow .18s ease}
+.auth-field input::placeholder{color:#a3abb9}
+.auth-field input:hover{border-color:#b9c2d1}
+.auth-field input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(10,26,63,.1)}
+.auth-field small{color:var(--muted);font-size:11px}
+.auth-password{position:relative}
+.auth-password input{padding-right:64px}
+.auth-password-toggle{position:absolute;top:50%;right:8px;transform:translateY(-50%);height:32px;padding:0 10px;border:0;border-radius:4px;background:transparent;color:var(--navy);font-size:11px;font-weight:700;letter-spacing:.4px}
+.auth-password-toggle:hover{background:var(--mist)}
+.auth-submit{height:48px;margin-top:4px}
+@media (max-width:640px){.auth-panel-head h1{font-size:20px}.auth-field input{height:44px;font-size:16px}}
 
 /* Signed-in profile */
 .account-head{display:flex;align-items:center;gap:16px;padding-bottom:22px;border-bottom:1px solid var(--line)}

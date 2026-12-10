@@ -102,7 +102,156 @@ function AdminShell({admin,logout,children}:{admin:Admin;logout:()=>void;childre
 
 function Dashboard(){const [data,setData]=useState<any>(null);const [error,setError]=useState('');useEffect(()=>{adminApi('/dashboard').then(setData).catch(e=>setError(e.message));},[]);if(!data&&!error)return <Loading/>;const totals=data?.totals||{};return <><PageTitle eyebrow="STORE OVERVIEW" title="Dashboard" description="A clear look at how your store is moving today." action={<button className="admin-secondary" onClick={()=>window.location.reload()}><Activity size={15}/> Refresh data</button>}/><ErrorNotice error={error}/><div className="admin-stat-grid"><Stat label="Total revenue" value={money(totals.revenue)} change="From active orders" icon={CircleDollarSign} tone="red"/><Stat label="Total orders" value={Number(totals.totalOrders||0).toLocaleString('en-IN')} change={`${totals.pendingOrders||0} need attention`} icon={ShoppingBag} tone="blue"/><Stat label="Active products" value={Number(totals.totalProducts||0).toLocaleString('en-IN')} icon={Package} tone="violet"/><Stat label="Customers" value={Number(totals.totalCustomers||0).toLocaleString('en-IN')} icon={Users} tone="green"/><Stat label="Pending orders" value={Number(totals.pendingOrders||0).toLocaleString('en-IN')} icon={ClipboardList} tone="amber"/><Stat label="Low stock items" value={Number(totals.lowStockProducts||0).toLocaleString('en-IN')} icon={Boxes} tone="orange"/></div><div className="admin-chart-grid"><section className="admin-panel sales-panel"><div className="panel-heading"><div><span>REVENUE</span><h2>Daily sales</h2></div><small>Last 14 days</small></div><div className="chart-area"><ResponsiveContainer width="100%" height="100%"><AreaChart data={data?.daily||[]} margin={{left:0,right:8,top:10,bottom:0}}><defs><linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#e9233a" stopOpacity={.22}/><stop offset="95%" stopColor="#e9233a" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#edf0f5" vertical={false}/><XAxis dataKey="label" tickFormatter={x=>String(x).slice(5)} axisLine={false} tickLine={false} tick={{fontSize:10,fill:'#8a94a8'}}/><YAxis tickFormatter={x=>`₹${Math.round(x/1000)}k`} axisLine={false} tickLine={false} tick={{fontSize:10,fill:'#8a94a8'}}/><Tooltip formatter={(v:any)=>money(v)}/><Area type="monotone" dataKey="revenue" stroke="#e9233a" strokeWidth={2.5} fill="url(#salesFill)"/></AreaChart></ResponsiveContainer></div></section><section className="admin-panel order-chart-panel"><div className="panel-heading"><div><span>FULFILMENT</span><h2>Order statistics</h2></div><small>All time</small></div><div className="chart-area short"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={data?.orderStats||[]} dataKey="count" nameKey="status" innerRadius={56} outerRadius={78} paddingAngle={4}>{(data?.orderStats||[]).map((_:any,i:number)=><Cell key={i} fill={['#0b1b40','#e9233a','#3768c8','#35a67a','#eb9c35','#9567c9','#a9b1bf'][i%7]}/>)}</Pie><Tooltip/></PieChart></ResponsiveContainer><div className="chart-total"><strong>{totals.totalOrders||0}</strong><span>orders</span></div></div><div className="legend">{(data?.orderStats||[]).slice(0,4).map((x:any,i:number)=><span key={x.status}><i style={{background:['#0b1b40','#e9233a','#3768c8','#35a67a'][i]}}/>{x.status.replace(/_/g,' ')}</span>)}</div></section></div><div className="admin-lower-grid"><section className="admin-panel"><div className="panel-heading"><div><span>RECENT ACTIVITY</span><h2>Recent orders</h2></div><Link to="/admin/orders">View all <ChevronRight size={14}/></Link></div><Table columns={['Order','Customer','Date','Total','Status']} rows={(data?.recentOrders||[]).map((o:any)=>[<Link className="order-link" to={`/admin/orders/${o.orderNumber}`}>{o.orderNumber}</Link>,o.customer,date(o.createdAt),money(o.total),<span className={statusClass(o.status)}>{o.status}</span>])}/></section><div className="admin-side-stack"><section className="admin-panel"><div className="panel-heading"><div><span>INVENTORY</span><h2>Low stock alerts</h2></div><Link to="/admin/inventory">Manage <ChevronRight size={14}/></Link></div>{(data?.lowStock||[]).length?<div className="alert-list">{data.lowStock.slice(0,5).map((v:any,i:number)=><div key={i}><span className="alert-product"><b>{v.product}</b><small>{v.size} · {v.color}</small></span><strong className={v.stock===0?'out':'few'}>{v.stock===0?'Out':`${v.stock} left`}</strong></div>)}</div>:<Empty label="Stock levels look good."/>}</section><section className="admin-panel"><div className="panel-heading"><div><span>COMMUNITY</span><h2>New customers</h2></div><Link to="/admin/customers">View all <ChevronRight size={14}/></Link></div><div className="customer-mini-list">{(data?.latestCustomers||[]).slice(0,4).map((c:any)=><div key={c.email}><div className="user-avatar soft">{c.name.slice(0,1).toUpperCase()}</div><span><b>{c.name}</b><small>{c.email}</small></span><time>{date(c.createdAt)}</time></div>)}</div></section></div></div></>;}
 
-function Products(){const [rows,setRows]=useState<any[]>([]);const [q,setQ]=useState('');const [error,setError]=useState('');const load=()=>adminApi<{products:any[]}>(`/products?q=${encodeURIComponent(q)}`).then(x=>setRows(x.products)).catch(e=>setError(e.message));useEffect(()=>{const t=setTimeout(load,180);return()=>clearTimeout(t);},[q]);return <><PageTitle eyebrow="CATALOG" title="Products" description="Keep your catalogue sharp, accurate and ready to sell." action={<Link className="admin-primary" to="/admin/products/add"><Plus size={16}/> Add product</Link>}/><ErrorNotice error={error}/><section className="admin-panel"><div className="list-toolbar"><SearchBox value={q} onChange={setQ} placeholder="Search name or SKU"/><label className="filter-chip"><SlidersHorizontal size={15}/><select onChange={e=>{const v=e.target.value;adminApi<{products:any[]}>(`/products?status=${v}`).then(x=>setRows(x.products)).catch(z=>setError(z.message));}}><option value="">All statuses</option><option value="active">Active</option><option value="draft">Draft</option><option value="archived">Archived</option></select></label></div><Table columns={['Product','SKU','Category','Price','Stock','Status','']} rows={rows.map(p=>[<div className="product-cell">{p.images?.[0]?<img src={p.images[0]} alt=""/>:<div className="product-placeholder"><Package size={18}/></div>}<span><b>{p.name}</b><small>{p.variants?.length||0} variants</small></span></div>,p.sku,p.category,money(p.price),p.variants?.reduce((n:number,v:Variant)=>n+Number(v.stock),0)||0,<span className={statusClass(p.product_status)}>{p.product_status}</span>,<Link className="icon-link" to={`/admin/products/edit/${p.id}`} aria-label={`Edit ${p.name}`}><ChevronRight size={17}/></Link>])}/></section></>;}
+function Products(){
+  const [rows,setRows]=useState<any[]>([]);
+  const [q,setQ]=useState('');
+  const [error,setError]=useState('');
+  const [toast,setToast]=useState('');
+  const [bulkOpen,setBulkOpen]=useState(false);
+  const [downloading,setDownloading]=useState(false);
+  const [parsing,setParsing]=useState(false);
+  const [importing,setImporting]=useState(false);
+  const [updateExisting,setUpdateExisting]=useState(false);
+  const [parsed,setParsed]=useState<{items:any[];errors:any[];summary:any}|null>(null);
+  const [progress,setProgress]=useState({current:0,total:0,label:''});
+  const [results,setResults]=useState<{sku:string;name:string;status:string;message?:string}[]>([]);
+
+  const load=()=>adminApi<{products:any[]}>(`/products?q=${encodeURIComponent(q)}`).then(x=>setRows(x.products)).catch(e=>setError(e.message));
+  useEffect(()=>{const t=setTimeout(load,180);return()=>clearTimeout(t);},[q]);
+
+  const downloadTemplate=async()=>{
+    setDownloading(true);setError('');
+    try{
+      const blob=await adminApi<Blob>('/products/import/template');
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;a.download='spidy-products-template.xlsx';a.click();
+      URL.revokeObjectURL(url);
+      setToast('Excel template downloaded.');
+    }catch(e){setError((e as Error).message);}
+    finally{setDownloading(false);}
+  };
+
+  const handleExcelPick=async(file?:File)=>{
+    if(!file)return;
+    setParsing(true);setError('');setParsed(null);setResults([]);
+    try{
+      const fd=new FormData();
+      fd.append('file',file);
+      const res=await adminUpload<{items:any[];errors:any[];summary:any}>('/products/import/parse',fd);
+      setParsed(res);
+    }catch(e){setError((e as Error).message);}
+    finally{setParsing(false);}
+  };
+
+  const runImport=async()=>{
+    if(!parsed?.items?.length||importing)return;
+    setImporting(true);setError('');setResults([]);
+    const out:{sku:string;name:string;status:string;message?:string}[]=[];
+    const total=parsed.items.length;
+    for(let i=0;i<total;i++){
+      const item=parsed.items[i];
+      setProgress({current:i+1,total,label:`${item.sku} — ${item.name}`});
+      try{
+        const res=await adminApi<{status:string;reason?:string}>('/products/import/row',{
+          method:'POST',
+          body:jsonBody({item,updateExisting}),
+        });
+        out.push({sku:item.sku,name:item.name,status:res.status,message:res.reason});
+      }catch(e){
+        out.push({sku:item.sku,name:item.name,status:'failed',message:(e as Error).message});
+      }
+      setResults([...out]);
+    }
+    setImporting(false);
+    setProgress({current:0,total:0,label:''});
+    const okCount=out.filter(r=>r.status==='created'||r.status==='updated').length;
+    if(okCount){setToast(`Imported ${okCount} product${okCount===1?'':'s'}.`);load();}
+  };
+
+  return <>
+    <PageTitle
+      eyebrow="CATALOG"
+      title="Products"
+      description="Keep your catalogue sharp, accurate and ready to sell."
+      action={<div style={{display:'flex',gap:'8px',flexWrap:'wrap'}}>
+        <button type="button" className="admin-secondary" onClick={downloadTemplate} disabled={downloading}><Download size={15}/> {downloading?'Preparing…':'Excel template'}</button>
+        <button type="button" className="admin-secondary" onClick={()=>setBulkOpen(v=>!v)}><UploadCloud size={15}/> {bulkOpen?'Close bulk upload':'Bulk upload (.xlsx)'}</button>
+        <Link className="admin-primary" to="/admin/products/add"><Plus size={16}/> Add product</Link>
+      </div>}
+    />
+    <ErrorNotice error={error}/>
+    <Toast message={toast}/>
+
+    {bulkOpen&&<section className="admin-panel form-section" style={{marginBottom:'18px'}}>
+      <div className="panel-heading">
+        <div><span>BULK IMPORT</span><h2>Upload products from Excel (.xlsx)</h2></div>
+        <button type="button" className="admin-secondary compact" onClick={downloadTemplate} disabled={downloading}><Download size={14}/> Download template</button>
+      </div>
+      <p style={{margin:'0 0 12px',fontSize:'13px',color:'#5a657d'}}>
+        Fill the <strong>Products</strong> and <strong>Variants</strong> sheets using the dropdowns. For images, paste normal <strong>Google Drive share links</strong> (set sharing to <em>Anyone with the link → Viewer</em>) or direct <code>https://</code> image URLs — they are automatically converted to WebP and uploaded to Cloudinary.
+      </p>
+      <div style={{display:'flex',gap:'12px',alignItems:'center',flexWrap:'wrap',marginBottom:'12px'}}>
+        <label className="admin-secondary" style={{cursor:'pointer'}}>
+          <UploadCloud size={15}/> {parsing?'Reading workbook…':'Choose .xlsx file'}
+          <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden disabled={parsing||importing} onChange={e=>{const f=e.target.files?.[0];e.target.value='';void handleExcelPick(f);}}/>
+        </label>
+        <label className="check-label"><input type="checkbox" checked={updateExisting} onChange={e=>setUpdateExisting(e.target.checked)} disabled={importing}/> Update existing products when SKU matches</label>
+      </div>
+
+      {parsed&&<div style={{display:'grid',gap:'12px'}}>
+        <div style={{display:'flex',gap:'12px',flexWrap:'wrap',fontSize:'13px'}}>
+          <span className="status-pill status-active">{parsed.summary.totalValid} ready to import</span>
+          <span className="status-pill status-pending">{parsed.summary.newProducts} new</span>
+          {parsed.summary.existingMatches>0&&<span className="status-pill status-draft">{parsed.summary.existingMatches} existing SKU</span>}
+          {parsed.summary.totalErrors>0&&<span className="status-pill status-cancelled">{parsed.summary.totalErrors} validation error(s)</span>}
+        </div>
+
+        {parsed.errors.length>0&&<div>
+          <strong style={{display:'block',marginBottom:'6px',fontSize:'13px'}}>Validation errors (fix in Excel and re-upload)</strong>
+          <Table columns={['Sheet','Row','SKU','Issue']} rows={parsed.errors.map(err=>[err.sheet,err.row,err.sku,err.message])}/>
+        </div>}
+
+        {parsed.items.length>0&&<div>
+          <Table
+            columns={['Row','SKU','Product','Category','Price','Images','Variants','Action']}
+            rows={parsed.items.map(item=>[
+              item.rowNumber,
+              item.sku,
+              item.name,
+              `${item.categoryName}${item.subcategory?` / ${item.subcategory}`:''}`,
+              money(item.price),
+              `${item.imageUrls.length} link(s)`,
+              `${item.variants.length} variant(s)`,
+              item.existingProductId?(updateExisting?'Update':'Skip (exists)'):'Create',
+            ])}
+          />
+          <div style={{marginTop:'12px',display:'flex',gap:'10px',alignItems:'center',flexWrap:'wrap'}}>
+            <button type="button" className="admin-primary" onClick={runImport} disabled={importing}>
+              {importing?`Importing ${progress.current}/${progress.total}…`:`Import ${parsed.items.length} product${parsed.items.length===1?'':'s'}`}
+            </button>
+            {importing&&<span style={{fontSize:'13px',color:'#5a657d'}}>Processing: {progress.label}</span>}
+          </div>
+        </div>}
+
+        {results.length>0&&<div>
+          <strong style={{display:'block',marginBottom:'6px',fontSize:'13px'}}>Import results</strong>
+          <Table
+            columns={['SKU','Product','Result','Details']}
+            rows={results.map(r=>[
+              r.sku,
+              r.name,
+              <span className={statusClass(r.status==='created'||r.status==='updated'?'active':r.status==='skipped'?'draft':'cancelled')}>{r.status}</span>,
+              r.message||'—',
+            ])}
+          />
+        </div>}
+      </div>}
+    </section>}
+
+    <section className="admin-panel"><div className="list-toolbar"><SearchBox value={q} onChange={setQ} placeholder="Search name or SKU"/><label className="filter-chip"><SlidersHorizontal size={15}/><select onChange={e=>{const v=e.target.value;adminApi<{products:any[]}>(`/products?status=${v}`).then(x=>setRows(x.products)).catch(z=>setError(z.message));}}><option value="">All statuses</option><option value="active">Active</option><option value="draft">Draft</option><option value="archived">Archived</option></select></label></div><Table columns={['Product','SKU','Category','Price','Stock','Status','']} rows={rows.map(p=>[<div className="product-cell">{p.images?.[0]?<img src={p.images[0]} alt=""/>:<div className="product-placeholder"><Package size={18}/></div>}<span><b>{p.name}</b><small>{p.variants?.length||0} variants</small></span></div>,p.sku,p.category,money(p.price),p.variants?.reduce((n:number,v:Variant)=>n+Number(v.stock),0)||0,<span className={statusClass(p.product_status)}>{p.product_status}</span>,<Link className="icon-link" to={`/admin/products/edit/${p.id}`} aria-label={`Edit ${p.name}`}><ChevronRight size={17}/></Link>])}/></section>
+  </>;
+}
 
 function ProductEditor(){
   const {id}=useParams();

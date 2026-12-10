@@ -21,6 +21,7 @@ export function AuthPanel({ next = '', title = 'Sign in or create an account', n
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(initialError);
   const [google, setGoogle] = useState<boolean | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -71,16 +72,29 @@ export function AuthPanel({ next = '', title = 'Sign in or create an account', n
       {google === false ? 'GOOGLE SIGN-IN NOT CONFIGURED' : 'CONTINUE WITH GOOGLE'}
     </button>
     <div className="auth-divider"><span>OR USE EMAIL</span></div>
-    <div className="account-tabs">
-      <button type="button" className={tab === 'login' ? 'active' : ''} onClick={() => { setTab('login'); setError(''); }}>LOG IN</button>
-      <button type="button" className={tab === 'signup' ? 'active' : ''} onClick={() => { setTab('signup'); setError(''); }}>SIGN UP</button>
+    <div className="auth-tabs" role="tablist" aria-label="Account options">
+      <button type="button" role="tab" aria-selected={tab === 'login'} className={tab === 'login' ? 'active' : ''} onClick={() => { setTab('login'); setError(''); }}>Log in</button>
+      <button type="button" role="tab" aria-selected={tab === 'signup'} className={tab === 'signup' ? 'active' : ''} onClick={() => { setTab('signup'); setError(''); }}>Sign up</button>
     </div>
-    <form onSubmit={submit}>
-      {tab === 'signup' && <label>Full name<input name="name" autoComplete="name" required minLength={2} maxLength={120} placeholder="Your name"/></label>}
-      <label>Email address<input name="email" autoComplete="email" required type="email" placeholder="you@example.com"/></label>
-      <label>Password<input name="password" autoComplete={tab === 'login' ? 'current-password' : 'new-password'} required type="password" minLength={8} maxLength={128} placeholder="At least 8 characters"/></label>
+    <form className="auth-form" onSubmit={submit} noValidate={false}>
+      {tab === 'signup' && <label className="auth-field">
+        <span>Full name</span>
+        <input name="name" autoComplete="name" required minLength={2} maxLength={120} placeholder="Your name"/>
+      </label>}
+      <label className="auth-field">
+        <span>Email address</span>
+        <input name="email" autoComplete="email" required type="email" placeholder="you@example.com"/>
+      </label>
+      <label className="auth-field">
+        <span>Password</span>
+        <div className="auth-password">
+          <input name="password" autoComplete={tab === 'login' ? 'current-password' : 'new-password'} required type={showPassword ? 'text' : 'password'} minLength={8} maxLength={128} placeholder="At least 8 characters"/>
+          <button type="button" className="auth-password-toggle" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? 'Hide' : 'Show'}</button>
+        </div>
+        {tab === 'signup' && <small>Use 8 or more characters.</small>}
+      </label>
       {error && <p className="form-error" role="alert">{error}</p>}
-      <button disabled={busy} className="button button-primary full-width">{busy ? 'PLEASE WAIT…' : tab === 'login' ? 'LOG IN' : 'CREATE ACCOUNT'}</button>
+      <button disabled={busy} className="button button-primary full-width auth-submit">{busy ? 'PLEASE WAIT…' : tab === 'login' ? 'LOG IN' : 'CREATE ACCOUNT'}</button>
     </form>
     <p className="ui-only-note">Passwords are stored securely and never saved in your browser. Google sign-in shares only your name, email, and profile photo.</p>
   </div>;

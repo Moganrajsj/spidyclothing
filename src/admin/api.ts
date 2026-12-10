@@ -6,7 +6,8 @@ export async function adminApi<T = any>(path: string, init: RequestInit = {}): P
     const body = await response.json().catch(() => ({}));
     throw new Error(body.error || `Request failed (${response.status}).`);
   }
-  if (response.headers.get('content-type')?.includes('text/csv')) return await response.blob() as T;
+  const ct = response.headers.get('content-type') || '';
+  if (ct.includes('text/csv') || ct.includes('spreadsheetml')) return await response.blob() as T;
   return response.json();
 }
 
